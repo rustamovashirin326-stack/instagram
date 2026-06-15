@@ -8,6 +8,7 @@ export const PATHS = {
   
     // Private routes
     FEED: '/',
+    SEARCH: '/search',
     EXPLORE: '/explore',
     PROFILE: '/profile/:username',
     POST: '/p/:postId',

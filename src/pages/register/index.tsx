@@ -1,22 +1,21 @@
 // pages/register — Instagram uslubidagi ro'yxatdan o'tish sahifasi.
-// API hali yo'q: forma faqat lokal state bilan ishlaydi.
 
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, Input } from '@/shared/ui'
 import { PATHS } from '@/shared/config/routes'
-import { session } from '@/shared/lib/session'
+import { useRegister } from '@/features/auth'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
+  const { mutate: register, isPending, error } = useRegister()
   const [form, setForm] = useState({
     email: '',
     fullName: '',
     username: '',
     password: '',
   })
-  const [loading, setLoading] = useState(false)
 
   const onChange =
     (key: keyof typeof form) => (e: { target: { value: string } }) =>
@@ -24,12 +23,9 @@ export default function RegisterPage() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
-    setLoading(true)
-    // TODO: API ulanganda authApi.register(form) chaqiriladi
-    setTimeout(() => {
-      session.setToken('demo-token')
-      navigate(PATHS.FEED, { replace: true })
-    }, 500)
+    register(form, {
+      onSuccess: () => navigate(PATHS.FEED, { replace: true }),
+    })
   }
 
   const isValid =
@@ -77,7 +73,12 @@ export default function RegisterPage() {
             onChange={onChange('password')}
             autoComplete="new-password"
           />
-          <Button type="submit" loading={loading} disabled={!isValid}>
+          {error && (
+            <p className="text-center text-xs text-red-500">
+              {error.message}
+            </p>
+          )}
+          <Button type="submit" loading={isPending} disabled={!isValid}>
             Ro'yxatdan o'tish
           </Button>
         </form>

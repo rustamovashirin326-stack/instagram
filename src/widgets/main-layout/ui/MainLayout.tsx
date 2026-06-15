@@ -6,6 +6,7 @@ import { PATHS } from '@/shared/config/routes'
 
 const NAV = [
   { to: PATHS.FEED, label: 'Lenta', end: true },
+  { to: PATHS.SEARCH, label: 'Qidirish' },
   { to: PATHS.EXPLORE, label: 'Kashf qilish' },
   { to: PATHS.SETTINGS, label: 'Sozlamalar' },
 ]

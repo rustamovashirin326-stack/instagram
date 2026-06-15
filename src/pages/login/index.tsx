@@ -1,33 +1,29 @@
 // pages/login — Instagram uslubidagi kirish sahifasi.
-// API hali yo'q: forma faqat lokal state bilan ishlaydi.
 
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, Input } from '@/shared/ui'
 import { PATHS } from '@/shared/config/routes'
-import { session } from '@/shared/lib/session'
+import { useLogin } from '@/features/auth'
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const [form, setForm] = useState({ username: '', password: '' })
-  const [loading, setLoading] = useState(false)
+  const { mutate: login, isPending, error } = useLogin()
+  const [form, setForm] = useState({ identifier: '', password: '' })
 
-  const onChange = (key: 'username' | 'password') => (e: { target: { value: string } }) =>
-    setForm((prev) => ({ ...prev, [key]: e.target.value }))
+  const onChange =
+    (key: 'identifier' | 'password') => (e: { target: { value: string } }) =>
+      setForm((prev) => ({ ...prev, [key]: e.target.value }))
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
-    setLoading(true)
-    // TODO: API ulanganda authApi.login(form) chaqiriladi
-    // Hozircha demo token bilan ichkariga kiritamiz
-    setTimeout(() => {
-      session.setToken('demo-token')
-      navigate(PATHS.FEED, { replace: true })
-    }, 500)
+    login(form, {
+      onSuccess: () => navigate(PATHS.FEED, { replace: true }),
+    })
   }
 
-  const isValid = form.username.trim() && form.password.length >= 6
+  const isValid = form.identifier.trim() && form.password.length >= 6
 
   return (
     <div className="space-y-3">
@@ -40,8 +36,8 @@ export default function LoginPage() {
           <Input
             type="text"
             placeholder="Foydalanuvchi nomi yoki email"
-            value={form.username}
-            onChange={onChange('username')}
+            value={form.identifier}
+            onChange={onChange('identifier')}
             autoComplete="username"
           />
           <Input
@@ -51,7 +47,12 @@ export default function LoginPage() {
             onChange={onChange('password')}
             autoComplete="current-password"
           />
-          <Button type="submit" loading={loading} disabled={!isValid}>
+          {error && (
+            <p className="text-center text-xs text-red-500">
+              {error.message}
+            </p>
+          )}
+          <Button type="submit" loading={isPending} disabled={!isValid}>
             Kirish
           </Button>
         </form>

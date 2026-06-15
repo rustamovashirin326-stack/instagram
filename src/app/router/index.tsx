@@ -16,6 +16,7 @@ import { AuthLayout } from '@/widgets/auth-layout/ui/AuthLayout'
 import { lazy } from 'react'
 
 const FeedPage     = lazy(() => import('@/pages/feed'))
+const SearchPage   = lazy(() => import('@/pages/search'))
 const ExplorePage  = lazy(() => import('@/pages/explore'))
 const ProfilePage  = lazy(() => import('@/pages/profile'))
 const SettingsPage = lazy(() => import('@/pages/settings'))
@@ -34,6 +35,7 @@ export const router = createBrowserRouter([
         element: <MainLayout />,     // ← Navbar + BottomNav bor
         children: [
           { path: PATHS.FEED,     element: <FeedPage /> },
+          { path: PATHS.SEARCH,   element: <SearchPage /> },
           { path: PATHS.EXPLORE,  element: <ExplorePage /> },
           { path: PATHS.PROFILE,  element: <ProfilePage /> },
           { path: PATHS.SETTINGS, element: <SettingsPage /> },
